@@ -1,9 +1,20 @@
-Commandes git a retenir :
+# Bienvenue dans le projet SAE Shell
 
-git pull (mettre a jour tes fichiers en local)
+Tous les fichiers actuels sont temporaires
 
-git add . (ajouter tous les fichiers pour les envoyer)
+## Arborescence actuelle :
+rangetout/
+├── bin/
+│   └── rangetout.sh
+├── lib/
+│   ├── commun.sh
+│   ├── types.sh
+│   ├── inventaire.sh
+│   ├── ranger.sh
+│   └── journal.sh
+└── data/
+    ├── types.conf
 
-git commit -m "message" (le nom de ton commit, visible par le groupe)
+## A savoir :
 
-git push (envoyer définitivement sur le git)
+J'ai fait une arborescence de sorte à utiliser [rangetout.sh](./bin/rangetout.sh) comme d'un simple main. Je n'ai aucune idée si c'est ce qu'il fallait faire ou si on devais faire tout dans le même fichier comme des singes.
