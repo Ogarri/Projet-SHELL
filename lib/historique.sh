@@ -51,8 +51,11 @@ afficher_historique() {
     [ -z "$1" ] && echo "Parameter cannot be empty" >&2 && return 1
     [ ! -f "$1" ] && echo "File not found" >&2 && return 1
     [ $# -eq 2 ] && [ -z "$2" ] && echo "Filter directory cannot be empty" >&2 && return 1
-    echo "Historique de $2"
-    nb_lignes=$(wc -l < "$1")
+    
+    filtre="${2:-}"
+    [ -n "$filtre" ] && echo "Historique de $filtre"
+    
+    nb_lignes=$(grep -c "" "$1")
     i=1
     while [ "$i" -le "$nb_lignes" ]
     do
@@ -60,18 +63,19 @@ afficher_historique() {
         i=$((i + 1))
         [ -z "$ligne" ] && continue
         date_brute=$(echo "$ligne" | cut -d'|' -f 1)
-        action_brute=$(echo "$ligne" | cut -d'|' -f 2)
-        chemins=$(echo "$ligne" | cut -d'|' -f 3)
+        action_brute=$(echo "$ligne" | cut -d'|' -f 3)
+        chemins=$(echo "$ligne" | cut -d'|' -f 4)
         source=$(echo "$chemins" | cut -d' ' -f 1)
         dest=$(echo "$chemins" | cut -d' ' -f 2)
         date_fmt=$(formater_date "$date_brute")
         action_fmt=$(trad_action "$action_brute")
         fichier_fmt=$(extraire_fichier "$source" "$dest")
         dossier_orig=$(extraire_chemin "$source")
-        if [ -z "$2" ]
+        
+        if [ -z "$filtre" ]
         then
             echo "$date_fmt   $action_fmt   $fichier_fmt [$dossier_orig]"
-        elif [ "$dossier_orig" = "$2" ]
+        elif [ "$dossier_orig" = "$filtre" ] || [ "$(basename "$dossier_orig")" = "$filtre" ]
         then
             echo "$date_fmt   $action_fmt   $fichier_fmt"
         fi
