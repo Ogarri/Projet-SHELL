@@ -52,7 +52,7 @@ cmd_ranger() {
         else
             mkdir -p -- "$dest_dir" || erreur "impossible de créer $dest_dir"
             if mv -n -- "$f" "$DEST"; then
-                journaliser "$horodatage" "MOVE" "$f" "$DEST"
+                journaliser "MOVE" "$f" "$DEST"
             else
                 echo "Échec du déplacement de $nom" >&2
                 continue

@@ -1,5 +1,10 @@
 #!/bin/sh
 #Bibliothèque de fonction permettant l'affichage de l'historique
+journaliser() {
+    local action="$1" src="$2" dst="$3"
+    printf '%s|%s|%s|%s\n' "$(date +%Y%m%d-%H%M%S)" "$action" "$src" "$dst" >> "$LOG" \
+        || erreur "impossible d'écrire dans le journal $LOG"
+}
 
 formater_date() {
     #Permet d'afficher la date et l'heure au format JJ/MM/AAAA à HH:MM
@@ -51,11 +56,21 @@ afficher_historique() {
     [ -z "$1" ] && echo "Parameter cannot be empty" >&2 && return 1
     [ ! -f "$1" ] && echo "File not found" >&2 && return 1
     [ $# -eq 2 ] && [ -z "$2" ] && echo "Filter directory cannot be empty" >&2 && return 1
-    
-    filtre="${2:-}"
-    [ -n "$filtre" ] && echo "Historique de $filtre"
-    
-    nb_lignes=$(grep -c "" "$1")
+        
+    #filtre pour se retrouver avec des chemins absolu
+    filtre=""
+    if [ $# -eq 2 ]
+    then
+        echo "Historique de $2"
+        if [ -d "$2" ]
+        then
+            filtre=$(cd "$2" && pwd)
+        else
+            filtre=$(echo "$2" | sed 's:/*$::')
+        fi
+    fi
+
+    nb_lignes=$(wc -l < "$1")
     i=1
     while [ "$i" -le "$nb_lignes" ]
     do
@@ -63,19 +78,18 @@ afficher_historique() {
         i=$((i + 1))
         [ -z "$ligne" ] && continue
         date_brute=$(echo "$ligne" | cut -d'|' -f 1)
-        action_brute=$(echo "$ligne" | cut -d'|' -f 3)
-        chemins=$(echo "$ligne" | cut -d'|' -f 4)
-        source=$(echo "$chemins" | cut -d' ' -f 1)
-        dest=$(echo "$chemins" | cut -d' ' -f 2)
+        action_brute=$(echo "$ligne" | cut -d'|' -f 2)
+        source=$(echo "$ligne" | cut -d'|' -f 3)
+        dest=$(echo "$ligne" | cut -d'|' -f 4)
         date_fmt=$(formater_date "$date_brute")
         action_fmt=$(trad_action "$action_brute")
         fichier_fmt=$(extraire_fichier "$source" "$dest")
         dossier_orig=$(extraire_chemin "$source")
         
-        if [ -z "$filtre" ]
+        if [ $# -ne 2 ]
         then
             echo "$date_fmt   $action_fmt   $fichier_fmt [$dossier_orig]"
-        elif [ "$dossier_orig" = "$filtre" ] || [ "$(basename "$dossier_orig")" = "$filtre" ]
+        elif [ "$dossier_orig" = "$filtre" ]
         then
             echo "$date_fmt   $action_fmt   $fichier_fmt"
         fi
