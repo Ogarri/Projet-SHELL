@@ -33,5 +33,5 @@ taille() {
 
 # Fichiers du premier niveau d'un dossier, séparés par \0
 lister_fichiers() {
-    find "$1" -maxdepth 1 -type f -print0
+    find "$1" -maxdepth 1 \( -type f -o -type l \) -print0
 }
