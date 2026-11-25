@@ -17,7 +17,7 @@ main() {
     case "$commande" in
         inventaire)  cmd_inventaire "$@" ;;
         ranger)      cmd_ranger "$@" ;;
-        historique)  afficher_historique rangetout.log "$@" ;;
+        historique)  afficher_historique "$BASE_DIR/rangetout.log" "$@" ;;
         -h|--help)   usage 0 ;;
         *)           echo "Commande inconnue : $commande" >&2; usage ;;
     esac
