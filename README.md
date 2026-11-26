@@ -1,33 +1,75 @@
-# Bienvenue dans le projet SAE Shell
+# Bienvenue dans le projet SAE Shell - Rangetout
 
-Tous les fichiers actuels sont temporaires
+Un utilitaire shell pour organiser, inventorier et gérer l'historique des fichiers dans un répertoire.
 
-## Arborescence actuelle :
+## Arborescence du projet
+
 ```
-rangetout/
+Projet-SHELL/
 ├── bin/
-│   └── rangetout.sh
+│   └── rangetout.sh          # Point d'entrée principal
 ├── lib/
-│   ├── commun.sh
-│   ├── types.sh
-│   ├── inventaire.sh
-│   ├── ranger.sh
-│   └── journal.sh
-└── data/
-    ├── types.conf
+│   ├── commun.sh             # Fonctions utilitaires partagées
+│   ├── types.sh              # Gestion des catégories de fichiers
+│   ├── inventaire.sh         # Commande inventaire
+│   ├── ranger.sh             # Commande ranger
+│   └── historique.sh         # Commande historique
+├── data/
+│   └── types.conf            # Configuration des catégories
+├── rangetout.log             # Fichier journal des déplacements
+└── README.md
 ```
 
-## A savoir :
+## Utilisation
 
-J'ai fait une arborescence de sorte à utiliser [rangetout.sh](./bin/rangetout.sh) comme d'un simple main. Je n'ai aucune idée si c'est ce qu'il fallait faire ou si on devais faire tout dans le même fichier comme des singes.
+### 1. Inventaire
+Affiche la liste des fichiers dans un dossier avec leur taille.
+```bash
+./bin/rangetout.sh inventaire <dossier>
+```
 
-## Rappels sur les commandes git
+### 2. Ranger
+Déplace les fichiers dans des sous-dossiers selon leur catégorie (définie dans `data/types.conf`).
+- Traite les fichiers du premier niveau ET des sous-dossiers
+- Crée un dossier par catégorie si nécessaire
+- Gère les collisions de noms (ajoute `-1`, `-2`, etc.)
+- Supprime automatiquement les sous-dossiers vides après le traitement
+- Enregistre chaque déplacement dans `rangetout.log`
 
 ```bash
-git pull #Mettre à jour le code
-git add <fichiers> #Ajouter un fichier dans la "fille d'attente"
-git reset #Reinitialiser la "fille d'attente
-git commit -m "votre message" #Commit votre fille d'attente
-git push #Envoyer votre file d'attente définitivement vers le git
+./bin/rangetout.sh ranger [-n] <dossier>
 ```
-Toujours utiliser dans l'ordre add, commit et push. Ce sont les 3 étapes obligatoires.
+Options :
+- `-n` : simulation (affiche ce qui serait fait sans modifier)
+
+### 3. Historique
+Affiche l'historique des déplacements de fichiers.
+```bash
+./bin/rangetout.sh historique [dossier]
+```
+- Sans argument : affiche tout l'historique
+- Avec un dossier : filtre l'historique pour ce dossier
+
+## Catégories de fichiers
+
+Les catégories sont définies dans `data/types.conf` :
+```
+Images:jpg jpeg png gif bmp
+Documents:pdf doc docx odt txt md
+Archives:zip tar gz tgz rar
+Code:c h py java sh
+Videos:mp4 avi mkv
+```
+
+Les fichiers avec une extension non reconnue sont rangés dans le dossier `Autres`.
+
+## Git - Workflow
+
+```bash
+git pull           # Mettre à jour le code
+git add <fichiers> # Ajouter des fichiers à la file d'attente
+git commit -m "message"  # Enregistrer les changements
+git push           # Envoyer vers le serveur
+```
+
+Toujours utiliser dans l'ordre : **add → commit → push**
