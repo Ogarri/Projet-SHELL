@@ -35,3 +35,8 @@ taille() {
 lister_fichiers() {
     find "$1" -maxdepth 1 \( -type f -o -type l \) -print0
 }
+
+# Fichiers de tous les niveaux (excluant les dossiers de catégorie), séparés par \0
+lister_fichiers_recursif() {
+    find "$1" \( -type f -o -type l \) ! -path "$1/[A-Z]*/\*" -print0
+}
