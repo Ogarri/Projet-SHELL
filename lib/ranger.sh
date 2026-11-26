@@ -60,11 +60,19 @@ cmd_ranger() {
         fi
         dossiers_utilises[$cat]=1
         count=$(( count + 1 ))
-    done < <(lister_fichiers "$dir")
+    done < <(lister_fichiers_recursif "$dir")
 
     if (( simulation )); then
         printf 'Simulation terminée : %d fichier(s) seraient déplacé(s), aucun fichier modifié.\n' "$count"
     else
+        # Supprimer les sous-dossiers vides (sauf les dossiers de catégorie)
+        for subdir in "$dir"/*/ ; do
+            [[ -d "$subdir" ]] || continue
+            dirname=$(basename "$subdir")
+            if [[ ! " ${CATEGORIES[@]} Autres " =~ " $dirname " ]]; then
+                rmdir "$subdir" 2>/dev/null
+            fi
+        done
         printf '%d fichier(s) déplacé(s) dans %d dossier(s).\n' "$count" "${#dossiers_utilises[@]}"
     fi
 }
