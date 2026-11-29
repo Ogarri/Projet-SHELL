@@ -6,7 +6,7 @@ set -u
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LIB_DIR="$BASE_DIR/lib"
 
-for module in commun types historique inventaire ranger; do
+for module in commun types historique inventaire ranger corbeille; do
     # shellcheck source=/dev/null
     source "$LIB_DIR/$module.sh" || { echo "Erreur : module '$module' introuvable" >&2; exit 1; }
 done
@@ -18,6 +18,7 @@ main() {
         inventaire)  cmd_inventaire "$@" ;;
         ranger)      cmd_ranger "$@" ;;
         historique)  afficher_historique "$BASE_DIR/rangetout.log" "$@" ;;
+        corbeille)   cmd_corbeille "$@" ;;
         -h|--help)   usage 0 ;;
         *)           echo "Commande inconnue : $commande" >&2; usage ;;
     esac

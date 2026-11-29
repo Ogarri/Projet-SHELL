@@ -5,6 +5,7 @@ CONF="$BASE_DIR/data/types.conf"
 LOG="$BASE_DIR/rangetout.log"
 AUTRES="Autres"
 JOURS_ANCIEN=30
+CORBEILLE="$BASE_DIR/corbeille"
 
 erreur() {
     echo "Erreur : $*" >&2
