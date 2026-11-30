@@ -19,6 +19,8 @@ Usage :
   rangetout.sh ranger [-n] <dossier>
   rangetout.sh sauvegarder <dossier> <destination> <nb_a_conserver>
   rangetout.sh historique [dossier]
+  rangetout.sh nettoyer <dossier> [jours]
+  rangetout.sh corbeille <vider?> (o/n)
 EOF
     exit "${1:-1}"
 }
