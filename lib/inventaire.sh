@@ -62,8 +62,7 @@ cmd_inventaire() {
         return 1
     }
 
-    # Récupération des fichiers à la racine du dossier.
-    if ! find "$dossier" -maxdepth 1 \( -type f -o -type l \) > "$liste_tmp"; then
+    if ! find "$dossier" \( -type f -o -type l \) > "$liste_tmp"; then
         echo "Erreur : impossible de parcourir le dossier." >&2
         rm -f "$liste_tmp" "$cats_tmp" "$gros_tmp"
         return 1
