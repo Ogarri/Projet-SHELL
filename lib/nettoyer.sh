@@ -32,13 +32,18 @@ mettre_a_la_corbeille() {
 # Point d'entrée : rangetout.sh nettoyer <dossier> [jours]
 cmd_nettoyer() {
     dir="${1:-}"
-    jours="${2:-$JOURS_ANCIEN}"
+    jours="${2:-}"
 
     [ -d "$dir" ] || erreur "dossier invalide : '$dir'"
-    est_entier_positif "$jours" || erreur "nombre de jours invalide : '$jours'"
+    if [ "$#" -ge 2 ]; then
+        est_entier_positif "$jours" || erreur "nombre de jours invalide : '$jours'"
+        jours="${jours#"${jours%%[!0]*}"}"
+        jours="${jours:-0}"
+        date_actuelle=$(date +%s) || erreur "impossible de déterminer la date"
+        limite=$((date_actuelle - jours * 86400))
+    fi
     dir="$(cd "$dir" && pwd)"
 
-    limite=$(( $(date +%s) - jours * 86400 ))
     nb_tmp=0
     nb_vides=0
     nb_anciens=0
@@ -56,8 +61,6 @@ cmd_nettoyer() {
         [ -z "$f" ] && continue
         nom=$(basename "$f")
         t=$(taille "$f") || continue
-        mod=$(stat -c %Y -- "$f") || continue
-
         deplacer=0
 
         case "$nom" in
@@ -72,9 +75,12 @@ cmd_nettoyer() {
             deplacer=1
         fi
 
-        if [ "$mod" -lt "$limite" ]; then
-            nb_anciens=$(( nb_anciens + 1 ))
-            deplacer=1
+        if [ -n "$jours" ]; then
+            mod=$(stat -c %Y -- "$f") || continue
+            if [ "$mod" -lt "$limite" ]; then
+                nb_anciens=$(( nb_anciens + 1 ))
+                deplacer=1
+            fi
         fi
 
         if [ "$deplacer" -eq 1 ]; then
@@ -83,8 +89,11 @@ cmd_nettoyer() {
         fi
     done < "$liste_tmp"
 
-    printf 'Fichiers temporaires : %d Fichiers vides : %d Fichiers de plus de %d jours : %d\n' \
-        "$nb_tmp" "$nb_vides" "$jours" "$nb_anciens"
+    printf 'Fichiers temporaires : %d Fichiers vides : %d' "$nb_tmp" "$nb_vides"
+    if [ -n "$jours" ]; then
+        printf ' Fichiers de plus de %d jours : %d' "$jours" "$nb_anciens"
+    fi
+    printf '\n'
 
     if [ "$total" -eq 0 ]; then
         echo "Aucun fichier à nettoyer."
