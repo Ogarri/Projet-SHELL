@@ -1,5 +1,6 @@
-#!/bin/dash
-# rangetout.sh - point d'entrée : charge les modules et dispatche la commande
+#!/bin/sh
+# Rôle : charger les modules et dispatcher la commande Rangetout.
+# Usage : rangetout.sh COMMANDE [ARGUMENTS...]
 
 set -u
 
@@ -21,7 +22,10 @@ main() {
         historique)  afficher_historique "$BASE_DIR/rangetout.log" "$@" ;;
         nettoyer)    cmd_nettoyer "$@" ;;
         corbeille)   cmd_corbeille "$@" ;;
-        -h|--help)   usage 0 ;;
+        -h|--help)
+            [ $# -eq 0 ] || erreur "usage : rangetout.sh [--help]"
+            usage 0
+            ;;
         *)           echo "Commande inconnue : $commande" >&2; usage ;;
     esac
 }

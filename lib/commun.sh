@@ -1,5 +1,6 @@
 #!/bin/sh
-# commun.sh - constantes et fonctions utilitaires partagées
+# Rôle : définir les constantes et fonctions utilitaires partagées.
+# Usage : charger ce fichier depuis bin/rangetout.sh.
 
 CONF="$BASE_DIR/data/types.conf"
 LOG="$BASE_DIR/rangetout.log"
@@ -13,16 +14,29 @@ erreur() {
 }
 
 usage() {
-    cat <<EOF
+    code="${1:-1}"
+    if [ "$code" -eq 0 ]; then
+        cat <<EOF
 Usage :
   rangetout.sh inventaire <dossier>
   rangetout.sh ranger [-n] <dossier>
   rangetout.sh sauvegarder <dossier> <destination> <nb_a_conserver>
   rangetout.sh historique [dossier]
   rangetout.sh nettoyer <dossier> [jours]
-  rangetout.sh corbeille <vider?> (o/n)
+  rangetout.sh corbeille [vider]
 EOF
-    exit "${1:-1}"
+    else
+        cat >&2 <<EOF
+Usage :
+  rangetout.sh inventaire <dossier>
+  rangetout.sh ranger [-n] <dossier>
+  rangetout.sh sauvegarder <dossier> <destination> <nb_a_conserver>
+  rangetout.sh historique [dossier]
+  rangetout.sh nettoyer <dossier> [jours]
+  rangetout.sh corbeille [vider]
+EOF
+    fi
+    exit "$code"
 }
 
 # Octets -> "12,3 Mo"

@@ -1,4 +1,6 @@
 #!/bin/sh
+# Rôle : afficher et vider la corbeille Rangetout.
+# Usage : charger ce fichier depuis bin/rangetout.sh.
 
 compter_fich_corb(){
     [ $# -ne 1 ] && echo "Invalid number of parameter" >&2 && return 1
@@ -58,6 +60,7 @@ vider_corbeille(){
     read -r reponse
     if [ "$reponse" = "o" ] || [ "$reponse" = "O" ]
     then
+        echec=0
         liste_fich=$(find "$1" -type f)
         nb_lignes=$(echo "$liste_fich" | wc -l)
         i=1
@@ -66,9 +69,15 @@ vider_corbeille(){
             fich=$(echo "$liste_fich" | head -n "$i" | tail -n 1)
             i=$((i+1))
             [ -z "$fich" ] && continue
-            rm -f -- "$fich" && journaliser "DELETE" "$fich" "$fich"
+            if rm -f -- "$fich"; then
+                journaliser "DELETE" "$fich" "$fich"
+            else
+                echo "Erreur : impossible de supprimer $fich" >&2
+                echec=1
+            fi
         done
-        echo "Corbeille vidée"
+        [ "$echec" -eq 0 ] && echo "Corbeille vidée"
+        return "$echec"
     else
         echo "Suppression de la corbeille annulée"
     fi

@@ -1,4 +1,6 @@
-#!/bin/dash
+#!/bin/sh
+# Rôle : créer une archive du dossier et appliquer la rotation des sauvegardes.
+# Usage : rangetout.sh sauvegarder DOSSIER DESTINATION NB_A_CONSERVER
 
 cmd_sauvegarder() {
     [ $# -eq 3 ] || erreur "usage : sauvegarder <dossier> <destination> <nb_a_conserver>"

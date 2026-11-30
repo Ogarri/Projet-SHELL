@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rôle : inventorier les fichiers d'un dossier et afficher un bilan.
-# Usage : cmd_inventaire DOSSIER
+# Usage : rangetout.sh inventaire DOSSIER
 
 # Détermine la catégorie d'un fichier d'après son extension dans $CONF.
 determiner_categorie() {
@@ -36,6 +36,7 @@ determiner_categorie() {
 }
 
 cmd_inventaire() {
+    [ "$#" -eq 1 ] || erreur "usage : rangetout.sh inventaire <dossier>"
     dossier=$1
     fichier_config="$CONF"
 

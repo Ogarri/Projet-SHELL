@@ -1,7 +1,8 @@
 #!/bin/sh
-# nettoyer.sh - détection des fichiers temporaires, vides ou anciens et déplacement à la corbeille
+# Rôle : détecter les fichiers temporaires, vides ou anciens et proposer leur mise à la corbeille.
+# Usage : rangetout.sh nettoyer DOSSIER [JOURS]
 
-# Vérifie que la chaîne passée en paramètre est un entier positif
+# Vérifie que la chaîne passée en paramètre est un entier supérieur ou égal à zéro.
 est_entier_positif() {
     case "$1" in
         ''|*[!0-9]*) return 1 ;;
@@ -31,6 +32,7 @@ mettre_a_la_corbeille() {
 
 # Point d'entrée : rangetout.sh nettoyer <dossier> [jours]
 cmd_nettoyer() {
+    { [ "$#" -ge 1 ] && [ "$#" -le 2 ]; } || erreur "usage : rangetout.sh nettoyer <dossier> [jours]"
     dir="${1:-}"
     jours="${2:-}"
 
@@ -49,14 +51,18 @@ cmd_nettoyer() {
     nb_anciens=0
     total=0
 
-    liste_tmp=$(mktemp) || return 1
+    liste_tmp=$(mktemp) || erreur "impossible de créer un fichier temporaire"
     a_nettoyer_tmp=$(mktemp) || {
         rm -f "$liste_tmp"
-        return 1
+        erreur "impossible de créer un fichier temporaire"
     }
 
     # Liste les fichiers (hors sous-dossiers de catégories) sans -print0 (compatible dash)
-    find "$dir" \( -type f -o -type l \) > "$liste_tmp"
+    if ! find "$dir" \( -type f -o -type l \) > "$liste_tmp"; then
+        echo "Erreur : impossible de parcourir $dir" >&2
+        rm -f "$liste_tmp" "$a_nettoyer_tmp"
+        return 1
+    fi
     while IFS= read -r f; do
         [ -z "$f" ] && continue
         nom=$(basename "$f")
@@ -108,6 +114,7 @@ cmd_nettoyer() {
         o|O|oui|OUI)
             deplaces=0
             octets_liberes=0
+            echec=0
             while IFS= read -r f; do
                 [ -z "$f" ] && continue
                 t=$(taille "$f") || t=0
@@ -116,11 +123,16 @@ cmd_nettoyer() {
                     octets_liberes=$(( octets_liberes + t ))
                 else
                     echo "Échec du déplacement de $(basename "$f")" >&2
+                    echec=1
                 fi
             done < "$a_nettoyer_tmp"
 
             printf '%d fichier(s) déplacé(s) vers la corbeille, %s libérés.\n' \
                 "$deplaces" "$(mo "$octets_liberes")"
+            [ "$echec" -eq 0 ] || {
+                rm -f "$liste_tmp" "$a_nettoyer_tmp"
+                return 1
+            }
             ;;
         *)
             echo "Nettoyage annulé."

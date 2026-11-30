@@ -1,5 +1,6 @@
 #!/bin/sh
-# types.sh - lecture de data/types.conf et résolution des catégories
+# Rôle : lire data/types.conf et résoudre les catégories de fichiers.
+# Usage : charger ce fichier depuis bin/rangetout.sh.
 
 CATEGORIES=""
 _ext2cat_keys=""
@@ -12,7 +13,7 @@ charger_types() {
     _ext2cat_keys=""
     _ext2cat_values=""
     while IFS= read -r ligne || [ -n "$ligne" ]; do
-        ligne="${ligne%$'\r'}"
+        ligne=$(printf '%s' "$ligne" | tr -d '\r')
         [ -z "$ligne" ] || [ "$(printf '%.1s' "$ligne")" = "#" ] && continue
         cat="${ligne%%:*}"
         exts="${ligne#*:}"

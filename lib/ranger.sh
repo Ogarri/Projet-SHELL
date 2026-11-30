@@ -1,5 +1,6 @@
-#!/bin/dash
-# ranger.sh - déplacement des fichiers dans leur dossier de catégorie
+#!/bin/sh
+# Rôle : déplacer les fichiers dans leur dossier de catégorie.
+# Usage : rangetout.sh ranger [-n] DOSSIER
 
 # Renvoie un chemin libre (photo.jpg -> photo-1.jpg ...).
 # Positionne COLLISION=1 si un renommage a été nécessaire.
@@ -25,12 +26,13 @@ destination_libre() {
 cmd_ranger() {
     local simulation=0
     if [ "${1:-}" = "-n" ]; then simulation=1; shift; fi
+    [ "$#" -eq 1 ] || erreur "usage : rangetout.sh ranger [-n] <dossier>"
     local dir="${1:-}"
     [ -d "$dir" ] || erreur "dossier invalide : '$dir'"
     dir="$(cd "$dir" && pwd)"
     charger_types
 
-    local f nom cat dest_dir rel_dest horodatage subdir premier dossier_categorie count=0 nb_dossiers=0
+    local f nom cat dest_dir rel_dest horodatage subdir premier dossier_categorie count=0 nb_dossiers=0 echec=0
     local tmpfile liste_fichiers dossiers_utilises_file
     tmpfile=$(mktemp) || erreur "impossible de créer un fichier temporaire"
     liste_fichiers=$(mktemp) || {
@@ -72,6 +74,7 @@ cmd_ranger() {
                 journaliser "MOVE" "$f" "$DEST"
             else
                 echo "Échec du déplacement de $nom" >&2
+                echec=1
                 continue
             fi
         fi
@@ -107,4 +110,5 @@ cmd_ranger() {
         printf '%d fichier(s) déplacé(s) dans %d dossier(s).\n' "$count" "$nb_dossiers"
     fi
     rm -f "$tmpfile" "$liste_fichiers" "$dossiers_utilises_file"
+    return "$echec"
 }

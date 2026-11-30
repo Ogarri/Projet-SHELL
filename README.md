@@ -2,8 +2,17 @@
 
 Un utilitaire shell pour organiser, inventorier et gérer l'historique des fichiers dans un répertoire.
 
-Le point d'entrée utilise `dash` et des utilitaires GNU disponibles sous Linux,
-notamment `find`, `stat`, `realpath`, `sort` et `tar`, ainsi que `gzip` et `awk`.
+Le point d'entrée utilise `/bin/sh` (généralement lié à `dash` sous Linux) et
+des utilitaires GNU, notamment `find`, `stat`, `realpath`, `sort` et `tar`,
+ainsi que `gzip` et `awk`.
+
+## Codes de sortie
+
+Toutes les commandes renvoient `0` lorsque leur exécution se termine sans
+erreur. L'aide (`--help`) et l'annulation explicite d'une opération interactive
+renvoient également `0`. Une valeur non nulle (actuellement `1`) signale une
+erreur d'arguments ou un échec d'opération ; les messages d'erreur sont écrits
+sur la sortie d'erreur standard.
 
 ## Arborescence du projet
 
