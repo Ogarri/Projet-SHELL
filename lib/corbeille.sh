@@ -66,7 +66,7 @@ vider_corbeille(){
             fich=$(echo "$liste_fich" | head -n "$i" | tail -n 1)
             i=$((i+1))
             [ -z "$fich" ] && continue
-            rm -f -- "$fich" && journaliser "DELETE" "$fich" "$1"
+            rm -f -- "$fich" && journaliser "DELETE" "$fich" "$fich"
         done
         echo "Corbeille vidée"
     else

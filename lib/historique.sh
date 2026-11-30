@@ -1,7 +1,7 @@
 #!/bin/sh
 #Bibliothèque de fonction permettant l'affichage de l'historique
 journaliser() {
-    local action="$1" src="$2" dst="$3"
+    action="$1" src="$2" dst="$3"
     printf '%s|%s|%s|%s\n' "$(date +%Y%m%d-%H%M%S)" "$action" "$src" "$dst" >> "$LOG" \
         || erreur "impossible d'écrire dans le journal $LOG"
 }
