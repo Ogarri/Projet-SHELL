@@ -1,5 +1,5 @@
-#!/bin/bash
-# nettoyer.sh - détection des fichiers temporaires, vides ou anciens et mise à la corbeille
+#!/bin/sh
+# nettoyer.sh - détection des fichiers temporaires, vides ou anciens et déplacement à la corbeille
 
 # Vérifie que la chaîne passée en paramètre est un entier positif
 est_entier_positif() {
@@ -9,87 +9,115 @@ est_entier_positif() {
     esac
 }
 
+# Déplace (mv) un fichier vers $CORBEILLE sans écraser un fichier existant
+mettre_a_la_corbeille() {
+    fichier_source=$1
+
+    [ -e "$fichier_source" ] || [ -L "$fichier_source" ] || return 1
+    mkdir -p "$CORBEILLE" || return 1
+
+    nom_base=$(basename "$fichier_source")
+    destination="$CORBEILLE/$nom_base"
+
+    # Évite d'écraser un fichier du même nom déjà présent dans la corbeille
+    if [ -e "$destination" ] || [ -L "$destination" ]; then
+        horodatage=$(date +%Y%m%d_%H%M%S)
+        destination="$CORBEILLE/${horodatage}_$nom_base"
+    fi
+
+    # Déplacement réel (supprime l'original et le place dans la corbeille)
+    mv -- "$fichier_source" "$destination"
+}
+
 # Point d'entrée : rangetout.sh nettoyer <dossier> [jours]
 cmd_nettoyer() {
-    local dir="${1:-}"
-    local jours="${2:-$JOURS_ANCIEN}"
+    dir="${1:-}"
+    jours="${2:-$JOURS_ANCIEN}"
 
-    [[ -d "$dir" ]] || erreur "dossier invalide : '$dir'"
+    [ -d "$dir" ] || erreur "dossier invalide : '$dir'"
     est_entier_positif "$jours" || erreur "nombre de jours invalide : '$jours'"
     dir="$(cd "$dir" && pwd)"
 
-    local limite=$(( $(date +%s) - jours * 86400 ))
-    local nb_tmp=0 nb_vides=0 nb_anciens=0
-    local a_nettoyer=()
-    local f nom t mod
+    limite=$(( $(date +%s) - jours * 86400 ))
+    nb_tmp=0
+    nb_vides=0
+    nb_anciens=0
+    total=0
 
-    # Parcours des fichiers du dossier (hors sous-dossiers de catégories)
-    while IFS= read -r -d '' f; do
-        nom="$(basename "$f")"
-        t=$(taille "$f")
-        mod=$(stat -c %Y -- "$f")
+    liste_tmp=$(mktemp) || return 1
+    a_nettoyer_tmp=$(mktemp) || {
+        rm -f "$liste_tmp"
+        return 1
+    }
 
-        if [[ "$nom" == *.tmp ]]; then
-            nb_tmp=$(( nb_tmp + 1 ))
-            a_nettoyer+=("$f")
-        elif (( t == 0 )); then
+    # Liste les fichiers (hors sous-dossiers de catégories) sans -print0 (compatible dash)
+    find "$dir" \( -type f -o -type l \) > "$liste_tmp"
+    while IFS= read -r f; do
+        [ -z "$f" ] && continue
+        nom=$(basename "$f")
+        t=$(taille "$f") || continue
+        mod=$(stat -c %Y -- "$f") || continue
+
+        deplacer=0
+
+        case "$nom" in
+            *.tmp)
+                nb_tmp=$(( nb_tmp + 1 ))
+                deplacer=1
+                ;;
+        esac
+
+        if [ "$t" -eq 0 ]; then
             nb_vides=$(( nb_vides + 1 ))
-            a_nettoyer+=("$f")
-        elif (( mod < limite )); then
-            nb_anciens=$(( nb_anciens + 1 ))
-            a_nettoyer+=("$f")
+            deplacer=1
         fi
-    done < <(lister_fichiers_recursif "$dir")
 
-    local total=${#a_nettoyer[@]}
+        if [ "$mod" -lt "$limite" ]; then
+            nb_anciens=$(( nb_anciens + 1 ))
+            deplacer=1
+        fi
+
+        if [ "$deplacer" -eq 1 ]; then
+            printf '%s\n' "$f" >> "$a_nettoyer_tmp"
+            total=$(( total + 1 ))
+        fi
+    done < "$liste_tmp"
 
     printf 'Fichiers temporaires : %d Fichiers vides : %d Fichiers de plus de %d jours : %d\n' \
         "$nb_tmp" "$nb_vides" "$jours" "$nb_anciens"
 
-    if (( total == 0 )); then
+    if [ "$total" -eq 0 ]; then
         echo "Aucun fichier à nettoyer."
+        rm -f "$liste_tmp" "$a_nettoyer_tmp"
         return 0
     fi
 
     printf 'Mettre ces %d fichier(s) à la corbeille ? (o/n) ' "$total"
-    local reponse
     read -r reponse
 
     case "$reponse" in
         o|O|oui|OUI)
-            local deplaces=0 octets_liberes=0
-            for f in "${a_nettoyer[@]}"; do
-                t=$(taille "$f")
+            deplaces=0
+            octets_liberes=0
+            while IFS= read -r f; do
+                [ -z "$f" ] && continue
+                t=$(taille "$f") || t=0
                 if mettre_a_la_corbeille "$f"; then
                     deplaces=$(( deplaces + 1 ))
                     octets_liberes=$(( octets_liberes + t ))
                 else
-                    echo "Échec de la mise à la corbeille de $(basename "$f")" >&2
+                    echo "Échec du déplacement de $(basename "$f")" >&2
                 fi
-            done
-            printf '%d fichier(s) mis à la corbeille, %s libérés.\n' \
+            done < "$a_nettoyer_tmp"
+
+            printf '%d fichier(s) déplacé(s) vers la corbeille, %s libérés.\n' \
                 "$deplaces" "$(mo "$octets_liberes")"
             ;;
         *)
             echo "Nettoyage annulé."
             ;;
     esac
-}
 
-mettre_a_la_corbeille() {
-    local fichier="$1"
-    [[ -e "$fichier" || -L "$fichier" ]] || return 1
-
-    mkdir -p -- "$CORBEILLE" || erreur "impossible de créer la corbeille $CORBEILLE"
-    local nom
-    nom="$(basename "$fichier")"
-
-    # Gestion des collisions de noms dans la corbeille (via ranger.sh)
-    destination_libre "$CORBEILLE" "$nom"
-
-    if mv -- "$fichier" "$DEST"; then
-        journaliser "MOVE" "$fichier" "$DEST"
-        return 0
-    fi
-    return 1
+    rm -f "$liste_tmp" "$a_nettoyer_tmp"
+    return 0
 }
