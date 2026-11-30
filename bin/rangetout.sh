@@ -19,6 +19,7 @@ main() {
         ranger)      cmd_ranger "$@" ;;
         sauvegarder) cmd_sauvegarder "$@" ;;
         historique)  afficher_historique "$BASE_DIR/rangetout.log" "$@" ;;
+        nettoyer)    cmd_nettoyer "$@" ;;
         corbeille)   cmd_corbeille "$@" ;;
         -h|--help)   usage 0 ;;
         *)           echo "Commande inconnue : $commande" >&2; usage ;;
