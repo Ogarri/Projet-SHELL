@@ -50,6 +50,24 @@ Affiche l'historique des déplacements de fichiers.
 - Sans argument : affiche tout l'historique
 - Avec un dossier : filtre l'historique pour ce dossier
 
+### 4. Sauvegarder
+Crée une archive `tar.gz` datée du dossier, puis conserve le nombre demandé
+d'archives, nouvelle archive comprise :
+
+```bash
+./bin/rangetout.sh sauvegarder /home/toto/Documents /home/toto/Sauvegardes 5
+```
+
+Le nombre à conserver doit être strictement positif. La destination est créée si
+nécessaire et doit être extérieure au dossier source. L'archive contient le
+dossier source lui-même. Si son nom existe déjà, un suffixe numérique est ajouté.
+
+La rotation supprime les archives les plus anciennes correspondant au nom du
+dossier et au format `Documents_AAAA-MM-JJ_HHhMM[-numéro].tar.gz` ; la nouvelle
+archive est toujours conservée. Les autres fichiers ne sont pas supprimés. Utilisez
+des destinations distinctes pour des dossiers sources différents portant le même
+nom. Si la création de l'archive échoue, aucune rotation n'est effectuée.
+
 ## Catégories de fichiers
 
 Les catégories sont définies dans `data/types.conf` :
