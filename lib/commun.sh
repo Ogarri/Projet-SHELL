@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # commun.sh - constantes et fonctions utilitaires partagées
 
 CONF="$BASE_DIR/data/types.conf"
