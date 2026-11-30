@@ -31,7 +31,7 @@ cmd_ranger() {
     dir="$(cd "$dir" && pwd)"
     charger_types
 
-    local f nom cat dest_dir rel_dest horodatage count=0
+    local f nom cat dest_dir rel_dest horodatage subdir premier dossier_categorie count=0 nb_dossiers=0
     declare -A dossiers_utilises
     horodatage=$(date +%Y%m%d-%H%M%S)
 
@@ -58,21 +58,31 @@ cmd_ranger() {
                 continue
             fi
         fi
-        dossiers_utilises[$cat]=1
+        if [[ -z "${dossiers_utilises[$cat]:-}" ]]; then
+            dossiers_utilises[$cat]=1
+            nb_dossiers=$(( nb_dossiers + 1 ))
+        fi
         count=$(( count + 1 ))
     done < <(lister_fichiers_recursif "$dir")
 
     if (( simulation )); then
         printf 'Simulation terminée : %d fichier(s) seraient déplacé(s), aucun fichier modifié.\n' "$count"
     else
-        # Supprimer les sous-dossiers vides (sauf les dossiers de catégorie)
-        for subdir in "$dir"/*/ ; do
-            [[ -d "$subdir" ]] || continue
-            dirname=$(basename "$subdir")
-            if [[ ! " ${CATEGORIES[@]} Autres " =~ " $dirname " ]]; then
-                rmdir "$subdir" 2>/dev/null
-            fi
-        done
-        printf '%d fichier(s) déplacé(s) dans %d dossier(s).\n' "$count" "${#dossiers_utilises[@]}"
+        while IFS= read -r -d '' subdir; do
+            premier="${subdir#"$dir"}"
+            premier="${premier#/}"
+            premier="${premier%%/*}"
+            dossier_categorie=0
+            for cat in "${CATEGORIES[@]}" "$AUTRES"; do
+                if [[ "$premier" == "$cat" ]]; then
+                    dossier_categorie=1
+                    break
+                fi
+            done
+            (( dossier_categorie )) && continue
+            rmdir --ignore-fail-on-non-empty -- "$subdir" \
+                || erreur "impossible de supprimer le dossier vide $subdir"
+        done < <(find "$dir" -depth -mindepth 1 -type d -print0)
+        printf '%d fichier(s) déplacé(s) dans %d dossier(s).\n' "$count" "$nb_dossiers"
     fi
 }
