@@ -5,3 +5,6 @@ test/
 test/*
 
 rangetout.log
+
+sauvegardes/
+sauvegardes/*
