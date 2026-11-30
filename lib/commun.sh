@@ -17,6 +17,7 @@ usage() {
 Usage :
   rangetout.sh inventaire <dossier>
   rangetout.sh ranger [-n] <dossier>
+  rangetout.sh sauvegarder <dossier> <destination> <nb_a_conserver>
   rangetout.sh historique [dossier]
 EOF
     exit "${1:-1}"
