@@ -6,7 +6,7 @@ set -u
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LIB_DIR="$BASE_DIR/lib"
 
-for module in commun types historique inventaire ranger corbeille sauvegarder; do
+for module in commun types historique inventaire ranger corbeille sauvegarder nettoyer; do
     # shellcheck source=/dev/null
     source "$LIB_DIR/$module.sh" || { echo "Erreur : module '$module' introuvable" >&2; exit 1; }
 done
