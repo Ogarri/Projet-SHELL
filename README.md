@@ -13,6 +13,7 @@ Projet-SHELL/
 │   ├── types.sh              # Gestion des catégories de fichiers
 │   ├── inventaire.sh         # Commande inventaire
 │   ├── ranger.sh             # Commande ranger
+│   ├── corbeille.sh          # Gestion de la corbeille
 │   └── historique.sh         # Commande historique
 ├── data/
 │   └── types.conf            # Configuration des catégories
@@ -67,6 +68,26 @@ dossier et au format `Documents_AAAA-MM-JJ_HHhMM[-numéro].tar.gz` ; la nouvelle
 archive est toujours conservée. Les autres fichiers ne sont pas supprimés. Utilisez
 des destinations distinctes pour des dossiers sources différents portant le même
 nom. Si la création de l'archive échoue, aucune rotation n'est effectuée.
+
+### 5. Corbeille
+Affiche le nombre de fichiers au premier niveau de la corbeille et une taille :
+
+```bash
+./bin/rangetout.sh corbeille
+```
+
+Le calcul de la taille comporte actuellement une erreur. La corbeille se trouve
+dans le dossier `corbeille/` du projet et est créée si nécessaire.
+
+Pour supprimer définitivement ses fichiers, après confirmation :
+
+```bash
+./bin/rangetout.sh corbeille vider
+```
+
+Les suppressions sont enregistrées dans `rangetout.log`. La vérification avant
+suppression ne compte que les fichiers du premier niveau : si elle n'en trouve
+aucun, les fichiers des sous-dossiers ne sont pas supprimés.
 
 ## Catégories de fichiers
 
