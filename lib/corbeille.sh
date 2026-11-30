@@ -17,7 +17,7 @@ taille_corbeille(){
 
     liste_fich=$(find "$1" -type f)
     taille_total=0
-    if [ -n "$liste_fich"]
+    if [ -n "$liste_fich" ]
     then
         nb_lignes=$(echo "$liste_fich" | wc -l)
         i=1
@@ -30,7 +30,7 @@ taille_corbeille(){
             taille_total=$((taille_total + taille))
         done
     fi
-    echo "$taille_total Mo"
+    mo "$taille_total"
     return 0
 }
 
