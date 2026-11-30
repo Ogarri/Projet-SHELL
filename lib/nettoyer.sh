@@ -75,3 +75,21 @@ cmd_nettoyer() {
             ;;
     esac
 }
+
+mettre_a_la_corbeille() {
+    local fichier="$1"
+    [[ -e "$fichier" || -L "$fichier" ]] || return 1
+
+    mkdir -p -- "$CORBEILLE" || erreur "impossible de créer la corbeille $CORBEILLE"
+    local nom
+    nom="$(basename "$fichier")"
+
+    # Gestion des collisions de noms dans la corbeille (via ranger.sh)
+    destination_libre "$CORBEILLE" "$nom"
+
+    if mv -- "$fichier" "$DEST"; then
+        journaliser "MOVE" "$fichier" "$DEST"
+        return 0
+    fi
+    return 1
+}
