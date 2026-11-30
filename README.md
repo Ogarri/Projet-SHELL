@@ -2,6 +2,9 @@
 
 Un utilitaire shell pour organiser, inventorier et gérer l'historique des fichiers dans un répertoire.
 
+Le point d'entrée utilise `dash` et des utilitaires GNU disponibles sous Linux,
+notamment `find`, `stat`, `realpath`, `sort` et `tar`, ainsi que `gzip` et `awk`.
+
 ## Arborescence du projet
 
 ```
@@ -14,6 +17,8 @@ Projet-SHELL/
 │   ├── inventaire.sh         # Commande inventaire
 │   ├── ranger.sh             # Commande ranger
 │   ├── corbeille.sh          # Gestion de la corbeille
+│   ├── nettoyer.sh           # Commande nettoyer
+│   ├── sauvegarder.sh        # Commande sauvegarder
 │   └── historique.sh         # Commande historique
 ├── data/
 │   └── types.conf            # Configuration des catégories
@@ -24,10 +29,22 @@ Projet-SHELL/
 ## Utilisation
 
 ### 1. Inventaire
-Affiche la liste des fichiers dans un dossier avec leur taille.
-```bash
+Parcourt récursivement le dossier, sans modifier son contenu :
+
+```sh
 ./bin/rangetout.sh inventaire <dossier>
 ```
+
+Le bilan affiche :
+- le nombre de fichiers et leur taille totale par catégorie, y compris `Autres` ;
+- le nombre et la taille totale de tous les fichiers ;
+- les trois fichiers les plus volumineux, ou moins s'il y en a moins de trois ;
+- le nombre de fichiers modifiés il y a plus de 30 jours.
+
+Les catégories sont déterminées par l'extension, sans distinction entre
+majuscules et minuscules. Les tailles sont affichées en Mo (1 Mo = 1 048 576
+octets). Les liens symboliques sont comptés comme des entrées ; les liens vers
+des dossiers ne sont pas suivis.
 
 ### 2. Ranger
 Déplace les fichiers dans des sous-dossiers selon leur catégorie (définie dans `data/types.conf`).
@@ -76,8 +93,7 @@ Affiche le nombre de fichiers au premier niveau de la corbeille et une taille :
 ./bin/rangetout.sh corbeille
 ```
 
-Le calcul de la taille comporte actuellement une erreur. La corbeille se trouve
-dans le dossier `corbeille/` du projet et est créée si nécessaire.
+La corbeille se trouve dans le dossier `corbeille/` du projet et est créée si nécessaire.
 
 Pour supprimer définitivement ses fichiers, après confirmation :
 
@@ -85,9 +101,30 @@ Pour supprimer définitivement ses fichiers, après confirmation :
 ./bin/rangetout.sh corbeille vider
 ```
 
-Les suppressions sont enregistrées dans `rangetout.log`. La vérification avant
-suppression ne compte que les fichiers du premier niveau : si elle n'en trouve
-aucun, les fichiers des sous-dossiers ne sont pas supprimés.
+Les suppressions sont enregistrées dans `rangetout.log`.
+
+### 6. Nettoyer
+Recherche récursivement les fichiers temporaires (`*.tmp`) et les fichiers
+vides, puis propose de les déplacer à la corbeille après confirmation :
+
+```sh
+./bin/rangetout.sh nettoyer <dossier> [jours]
+```
+
+Sans `jours`, l'ancienneté n'est pas prise en compte. Si un nombre de jours est
+indiqué, les fichiers modifiés avant ce seuil sont également sélectionnés.
+`jours` doit être un entier supérieur ou égal à zéro.
+
+Un fichier peut être compté dans plusieurs catégories (par exemple, un fichier
+temporaire vide et ancien). Le nombre proposé pour le déplacement compte chaque
+fichier sélectionné une seule fois : il peut donc être inférieur à la somme des
+compteurs affichés. Les déplacements effectués par `nettoyer` ne sont pas
+enregistrés dans l'historique.
+
+Les commandes parcourant les fichiers utilisent des listes séparées par des
+retours à la ligne : les noms contenant un retour à la ligne ne sont pas pris
+en charge correctement. Le déplacement dans la corbeille ne libère pas
+nécessairement de place si elle se trouve sur le même système de fichiers.
 
 ## Catégories de fichiers
 
@@ -101,14 +138,3 @@ Videos:mp4 avi mkv
 ```
 
 Les fichiers avec une extension non reconnue sont rangés dans le dossier `Autres`.
-
-## Git - Workflow
-
-```bash
-git pull           # Mettre à jour le code
-git add <fichiers> # Ajouter des fichiers à la file d'attente
-git commit -m "message"  # Enregistrer les changements
-git push           # Envoyer vers le serveur
-```
-
-Toujours utiliser dans l'ordre : **add → commit → push**
